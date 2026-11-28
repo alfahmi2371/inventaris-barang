@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template
 from werkzeug.exceptions import HTTPException
 from services.inventaris import Inventaris
 
@@ -59,12 +59,7 @@ def ambil_data_json():
 
 @app.route("/")
 def home():
-    return jsonify({
-        "aplikasi": "Sistem Manajemen Inventaris Barang",
-        "versi": "1.0.0",
-        "status": "Server berjalan",
-        "endpoint": "/api/barang"
-    })
+    return render_template("index.html")
 
 
 # ==========================================

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Sistem Manajemen Inventaris Barang">
+
+    <title>Inventaris | Management System</title>
+
+    <link rel="icon" href="data:,">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">I</div>
+
+            <div>
+                <h2>Inventaris</h2>
+                <p>Management System</p>
+            </div>
+        </div>
+
+        <div class="menu-label">MENU UTAMA</div>
+
+        <nav class="navigation">
+
+            <button class="nav-item active" data-page="dashboard">
+                <span class="nav-icon">&#9638;</span>
+                Dashboard
+            </button>
+
+            <button class="nav-item" data-page="barang">
+                <span class="nav-icon">&#9636;</span>
+                Data Barang
+            </button>
+
+            <button class="nav-item" data-page="menipis">
+                <span class="nav-icon">&#9888;</span>
+                Stok Menipis
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <h4>Sistem Inventaris</h4>
+            <p>Python Flask & REST API</p>
+            <p>Version 1.0.0</p>
+        </div>
+
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div class="header-left">
+                <button id="menu-toggle"
+                        class="menu-toggle"
+                        aria-label="Buka menu">
+                    &#9776;
+                </button>
+
+                <span>Inventory Management System</span>
+            </div>
+
+            <div class="header-right">
+
+                <div class="server-status" id="server-status">
+                    <span class="status-dot"></span>
+                    <span id="server-text">Menghubungkan...</span>
+                </div>
+
+                <div class="avatar">A</div>
+
+                <div class="profile">
+                    <strong>Admin</strong>
+                    <small>Administrator</small>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="content">
+
+            <!-- JUDUL HALAMAN -->
+            <div class="page-heading">
+
+                <div>
+                    <p class="eyebrow">INVENTORY MANAGEMENT</p>
+
+                    <h1 id="page-title">
+                        Dashboard Inventaris
+                    </h1>
+
+                    <p id="page-description">
+                        Kelola persediaan dan pantau kondisi barang Anda.
+                    </p>
+                </div>
+
+                <button class="btn btn-secondary"
+                        id="refresh-button">
+                    &#8635; Refresh Data
+                </button>
+
+            </div>
+
+            <!-- NOTIFIKASI -->
+            <div id="notification"
+                 class="notification hidden"
+                 role="status">
+            </div>
+
+            <!-- STATISTIK DASHBOARD -->
+            <section class="stats-grid" id="dashboard-stats">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">&#9638;</div>
+                    <p>Total Jenis Barang</p>
+                    <h2 id="total-jenis">0</h2>
+                    <small>Barang terdaftar</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon cyan">&#9636;</div>
+                    <p>Total Stok</p>
+                    <h2 id="total-stok">0</h2>
+                    <small>Jumlah persediaan</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">Rp</div>
+                    <p>Nilai Inventaris</p>
+                    <h2 id="total-nilai">Rp 0</h2>
+                    <small>Total nilai barang</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">&#9888;</div>
+                    <p>Stok Menipis</p>
+                    <h2 id="stok-menipis">0</h2>
+                    <small>Perlu perhatian</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon red">&#8709;</div>
+                    <p>Stok Habis</p>
+                    <h2 id="stok-habis">0</h2>
+                    <small>Persediaan kosong</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">&#10003;</div>
+                    <p>Barang Aktif</p>
+                    <h2 id="barang-aktif">0</h2>
+                    <small>Barang berstatus aktif</small>
+                </article>
+
+            </section>
+
+            <!-- TABEL DATA BARANG -->
+            <section class="panel" id="barang-panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h2>Daftar Barang</h2>
+                        <p>Kelola seluruh data inventaris.</p>
+                    </div>
+
+                    <button class="btn btn-primary"
+                            id="tambah-barang">
+                        + Tambah Barang
+                    </button>
+
+                </div>
+
+                <!-- SEARCH DAN FILTER -->
+                <div class="toolbar">
+
+                    <div class="search-box">
+                        <input type="search"
+                               id="search-input"
+                               aria-label="Cari barang"
+                               placeholder="Cari nama, kode, kategori...">
+                    </div>
+
+                    <select id="filter-kategori"
+                            aria-label="Filter kategori">
+                        <option value="">Semua Kategori</option>
+                    </select>
+
+                    <select id="filter-status"
+                            aria-label="Filter status">
+                        <option value="">Semua Status</option>
+                        <option value="Tersedia">Tersedia</option>
+                        <option value="Menipis">Menipis</option>
+                        <option value="Habis">Habis</option>
+                        <option value="Tidak Aktif">
+                            Tidak Aktif
+                        </option>
+                    </select>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Kode Barang</th>
+                                <th>Nama Barang</th>
+                                <th>Kategori</th>
+                                <th>Stok</th>
+                                <th>Harga Satuan</th>
+                                <th>Total Nilai</th>
+                                <th>Lokasi</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="barang-table">
+                            <tr>
+                                <td colspan="10"
+                                    class="empty-state">
+                                    Memuat data barang...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="table-footer">
+                    <span id="jumlah-data">
+                        Menampilkan 0 barang
+                    </span>
+                </div>
+
+            </section>
+
+            <footer class="footer">
+                Sistem Manajemen Inventaris Barang
+                &middot; Flask REST API
+            </footer>
+
+        </section>
+
+    </main>
+
+
+    <!-- MODAL TAMBAH DAN EDIT BARANG -->
+    <dialog id="barang-modal" class="modal">
+
+        <div class="modal-header">
+            <div>
+                <h2 id="modal-title">Tambah Barang</h2>
+                <p>Lengkapi informasi barang di bawah ini.</p>
+            </div>
+
+            <button type="button"
+                    class="close-button"
+                    data-close="barang-modal"
+                    aria-label="Tutup">
+                &times;
+            </button>
+        </div>
+
+        <form id="barang-form">
+
+            <input type="hidden" id="barang-id">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="kode">Kode Barang</label>
+                    <input type="text"
+                           id="kode"
+                           placeholder="BRG001"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="nama">Nama Barang</label>
+                    <input type="text"
+                           id="nama"
+                           placeholder="Nama barang"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="jenis">Jenis Barang</label>
+
+                    <select id="jenis" required>
+                        <option value="Elektronik">
+                            Elektronik
+                        </option>
+                        <option value="NonElektronik">
+                            Non-Elektronik
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="kategori-group">
+                    <label for="kategori">Kategori</label>
+
+                    <input type="text"
+                           id="kategori"
+                           placeholder="Contoh: ATK">
+                </div>
+
+                <div class="form-group">
+                    <label for="stok">Jumlah Stok</label>
+
+                    <input type="number"
+                           id="stok"
+                           min="0"
+                           step="1"
+                           value="0"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="harga">Harga Satuan (Rp)</label>
+
+                    <input type="number"
+                           id="harga"
+                           min="0"
+                           step="1"
+                           value="0"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="stok-minimum">
+                        Stok Minimum
+                    </label>
+
+                    <input type="number"
+                           id="stok-minimum"
+                           min="0"
+                           step="1"
+                           value="3"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="lokasi">Lokasi Penyimpanan</label>
+
+                    <input type="text"
+                           id="lokasi"
+                           placeholder="Gudang A"
+                           required>
+                </div>
+
+                <div class="form-group" id="garansi-group">
+                    <label for="garansi">
+                        Garansi (Bulan)
+                    </label>
+
+                    <input type="number"
+                           id="garansi"
+                           min="0"
+                           step="1"
+                           value="0">
+                </div>
+
+                <div class="form-group hidden" id="satuan-group">
+                    <label for="satuan">Satuan Barang</label>
+
+                    <input type="text"
+                           id="satuan"
+                           value="Unit">
+                </div>
+
+                <div class="form-group">
+                    <label for="aktif">Status Barang</label>
+
+                    <select id="aktif">
+                        <option value="true">Aktif</option>
+                        <option value="false">Tidak Aktif</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div id="form-error" class="form-error"></div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-close="barang-modal">
+                    Batal
+                </button>
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        id="simpan-button">
+                    Simpan Barang
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- MODAL PENGELOLAAN STOK -->
+    <dialog id="stok-modal" class="modal modal-small">
+
+        <div class="modal-header">
+            <div>
+                <h2 id="stok-title">Kelola Stok</h2>
+                <p id="stok-info"></p>
+            </div>
+
+            <button type="button"
+                    class="close-button"
+                    data-close="stok-modal"
+                    aria-label="Tutup">
+                &times;
+            </button>
+        </div>
+
+        <form id="stok-form">
+
+            <input type="hidden" id="stok-id">
+            <input type="hidden" id="stok-aksi">
+
+            <div class="form-group">
+
+                <label for="jumlah-stok">
+                    Jumlah Stok
+                </label>
+
+                <input type="number"
+                       id="jumlah-stok"
+                       min="1"
+                       step="1"
+                       value="1"
+                       required>
+
+            </div>
+
+            <div id="stok-error" class="form-error"></div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-close="stok-modal">
+                    Batal
+                </button>
+
+                <button type="submit" class="btn btn-primary">
+                    Simpan
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- MODAL KONFIRMASI HAPUS -->
+    <dialog id="hapus-modal" class="modal modal-small">
+
+        <div class="modal-header">
+
+            <div>
+                <h2>Hapus Barang</h2>
+                <p>Konfirmasi penghapusan data inventaris.</p>
+            </div>
+
+            <button type="button"
+                    class="close-button"
+                    data-close="hapus-modal"
+                    aria-label="Tutup">
+                &times;
+            </button>
+
+        </div>
+
+        <input type="hidden" id="hapus-id">
+
+        <p id="hapus-info" class="delete-message"></p>
+
+        <div id="hapus-error" class="form-error"></div>
+
+        <div class="modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close="hapus-modal">
+                Batal
+            </button>
+
+            <button type="button"
+                    class="btn btn-danger"
+                    id="konfirmasi-hapus">
+                Hapus Barang
+            </button>
+
+        </div>
+
+    </dialog>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"
+            defer>
+    </script>
+
+</body>
+</html>
