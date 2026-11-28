@@ -1,10 +1,10 @@
 from flask import Flask, jsonify, request
+from werkzeug.exceptions import HTTPException
 from services.inventaris import Inventaris
 
 
 app = Flask(__name__)
 
-# Membuat objek pengelola inventaris
 inventaris = Inventaris()
 
 
@@ -23,8 +23,34 @@ def respons_sukses(data, pesan, status=200):
 def respons_error(pesan, status=400):
     return jsonify({
         "success": False,
-        "message": pesan
+        "message": pesan,
+        "status_code": status
     }), status
+
+
+# ==========================================
+# VALIDASI REQUEST JSON
+# ==========================================
+
+def ambil_data_json():
+    if not request.is_json:
+        return_error = "Content-Type harus application/json."
+        from werkzeug.exceptions import UnsupportedMediaType
+        raise UnsupportedMediaType(return_error)
+
+    data = request.get_json()
+
+    if not isinstance(data, dict):
+        raise ValueError(
+            "Data harus berupa objek JSON."
+        )
+
+    if not data:
+        raise ValueError(
+            "Data JSON tidak boleh kosong."
+        )
+
+    return data
 
 
 # ==========================================
@@ -92,7 +118,7 @@ def get_detail_barang(id_barang):
 
 @app.route("/api/barang", methods=["POST"])
 def post_barang():
-    data = request.get_json()
+    data = ambil_data_json()
 
     hasil = inventaris.tambah_barang(data)
 
@@ -109,7 +135,7 @@ def post_barang():
 
 @app.route("/api/barang/<int:id_barang>", methods=["PUT"])
 def put_barang(id_barang):
-    data = request.get_json()
+    data = ambil_data_json()
 
     hasil = inventaris.ubah_barang(
         id_barang, data
@@ -144,10 +170,7 @@ def delete_barang(id_barang):
     methods=["PATCH"]
 )
 def patch_tambah_stok(id_barang):
-    data = request.get_json()
-
-    if not isinstance(data, dict):
-        raise ValueError("Data harus berupa objek JSON.")
+    data = ambil_data_json()
 
     jumlah = data.get("jumlah")
 
@@ -170,10 +193,7 @@ def patch_tambah_stok(id_barang):
     methods=["PATCH"]
 )
 def patch_kurangi_stok(id_barang):
-    data = request.get_json()
-
-    if not isinstance(data, dict):
-        raise ValueError("Data harus berupa objek JSON.")
+    data = ambil_data_json()
 
     jumlah = data.get("jumlah")
 
@@ -202,17 +222,61 @@ def get_ringkasan():
 
 
 # ==========================================
-# ERROR HANDLING DASAR
+# ERROR HANDLING
 # ==========================================
 
+# Menangani kesalahan validasi data
 @app.errorhandler(ValueError)
 def handle_value_error(error):
     return respons_error(str(error), 400)
 
 
+# Menangani barang yang tidak ditemukan
 @app.errorhandler(LookupError)
 def handle_lookup_error(error):
     return respons_error(str(error), 404)
+
+
+# Menangani kesalahan HTTP
+@app.errorhandler(HTTPException)
+def handle_http_error(error):
+    daftar_pesan = {
+        400: "Permintaan atau format JSON tidak valid.",
+        404: "Endpoint tidak ditemukan.",
+        405: "Method HTTP tidak diizinkan.",
+        415: "Content-Type harus application/json.",
+        500: "Terjadi kesalahan internal server."
+    }
+
+    pesan = daftar_pesan.get(
+        error.code,
+        error.description
+    )
+
+    response = error.get_response()
+
+    response.data = app.json.dumps({
+        "success": False,
+        "message": pesan,
+        "status_code": error.code
+    })
+
+    response.content_type = "application/json"
+
+    return response
+
+
+# Menangani kesalahan yang tidak terduga
+@app.errorhandler(Exception)
+def handle_unexpected_error(error):
+    app.logger.exception(
+        "Terjadi kesalahan internal pada aplikasi."
+    )
+
+    return respons_error(
+        "Terjadi kesalahan internal server.",
+        500
+    )
 
 
 # ==========================================
@@ -223,5 +287,5 @@ if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=5000,
-        debug=True
+        debug=False
     )
