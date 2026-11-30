@@ -2,9 +2,9 @@
 
 ## 1. Identitas Mahasiswa
 
-- Nama: [Isi nama lengkap]
-- NIM: [Isi NIM]
-- Kelas: [Isi kelas]
+- Nama: [Al Fahni]
+- NIM: [2371020002]
+- Kelompok kompre: [2 dua]
 - Program Studi: Sistem Informasi
 
 ## 2. Deskripsi Proyek
