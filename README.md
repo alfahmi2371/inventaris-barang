@@ -304,7 +304,7 @@ https://github.com/alfahmi2371/inventaris-barang
 
 Link Google Drive:
 
-[Masukkan link video tutorial setelah diunggah]
+[https://drive.google.com/file/d/1NGPLfcj1AwWS1aP_LrOIK_amtlJUMx1g/view?usp=sharing]
 
 ## 18. Kesimpulan
 
